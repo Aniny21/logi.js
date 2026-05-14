@@ -30,6 +30,26 @@ test('QMC', () => {
     expected = ["~A * B + A * ~B"];
     expect(result).toEqual(expected);
 
+    exp = "~A * B";
+    result = qmc.solveFromExp(exp).map((r) => r.toString());
+    expected = ["~A * B"];
+    expect(result).toEqual(expected);
+
+    exp = "~A";
+    result = qmc.solveFromExp(exp).map((r) => r.toString());
+    expected = ["~A"];
+    expect(result).toEqual(expected);
+
+    exp = "A";
+    result = qmc.solveFromExp(exp).map((r) => r.toString());
+    expected = ["A"];
+    expect(result).toEqual(expected);
+
+    exp = "~A * ~B * C";
+    result = qmc.solveFromExp(exp).map((r) => r.toString());
+    expected = ["~A * ~B * C"];
+    expect(result).toEqual(expected);
+
     // 最終結果が1のみの場合
     exp = "A*B + A*!B + !A*B + !A*!B";
     result = qmc.solveFromExp(exp).map((r) => r.toString());

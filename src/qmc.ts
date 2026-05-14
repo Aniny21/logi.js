@@ -225,7 +225,7 @@ class QMC {
         const table = truthTable.get();
         const converter = new Converter();
         const trueDecimals = converter.getTrueDecimals(table);
-        const result = this.solve(trueDecimals, [], false);
+        const result = this.solve(trueDecimals, [], false, variableNames.length);
 
         const newResult: (string | Operation)[] = [];
 
@@ -247,11 +247,12 @@ class QMC {
         return newResult;
     }
 
-    public solve(mt: number[], dc: number[] = [], isReturnObject = true) {
+    public solve(mt: number[], dc: number[] = [], isReturnObject = true, variableCount?: number) {
         mt.sort(this.sortNumber);
         const minterms = mt.concat(dc);
         minterms.sort(this.sortNumber);
-        const size = (minterms[minterms.length - 1]).toString(2).length;
+        const inferredSize = minterms.length > 0 ? minterms[minterms.length - 1].toString(2).length : 1;
+        const size = Math.max(variableCount ?? 0, inferredSize, 1);
         let groups: Record<string, string[]> = {};
         const all_pi: Set<string> = new Set();
 
