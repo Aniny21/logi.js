@@ -1,9 +1,17 @@
 {
   "name": "logi.js",
   "description": "A JavaScript library for Boolean logic expressions, truth tables, Boolean algebra simplification, Quine-McCluskey/QMC, and timing diagrams.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "author": "Aniny21",
   "license": "MIT",
+  "homepage": "https://github.com/Aniny21/logi.js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aniny21/logi.js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aniny21/logi.js/issues"
+  },
   "keywords": [
     "boolean",
     "logic",
