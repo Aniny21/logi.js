@@ -68,10 +68,7 @@ class Parser {
                         {
                             const right = stack.pop();
                             const left = stack.pop();
-                            if (left instanceof AND ||
-                                left instanceof NOT &&
-                                left.getInner() instanceof AND
-                            ) {
+                            if (left instanceof AND) {
                                 left.push(right!);
                                 stack.push(left);
                             } else {
@@ -83,10 +80,7 @@ class Parser {
                         {
                             const right = stack.pop();
                             const left = stack.pop();
-                            if (left instanceof OR ||
-                                left instanceof NOT &&
-                                left.getInner() instanceof OR
-                            ) {
+                            if (left instanceof OR) {
                                 left.push(right!);
                                 stack.push(left);
                             } else {
@@ -98,10 +92,7 @@ class Parser {
                         {
                             const right = stack.pop();
                             const left = stack.pop();
-                            if (left instanceof XOR ||
-                                left instanceof NOT &&
-                                left.getInner() instanceof XOR
-                            ) {
+                            if (left instanceof XOR) {
                                 left.push(right!);
                                 stack.push(left);
                             } else {

@@ -25,3 +25,22 @@ test('Tokenizer', () => {
     expected = ["A", "⊕", "{", "!", "B", "|", "C", "}", "&", "D"];
     expect(tokens).toEqual(expected);
 });
+
+// 2文字エイリアス'&&'/'||'が1つの演算子として解釈されることの検証 (regression)
+test('Tokenizer: two-character aliases && and ||', () => {
+    let tokenizer = new Tokenizer("A && B");
+    expect(tokenizer.getTokens()).toEqual(["A", "*", "B"]);
+
+    tokenizer = new Tokenizer("A || B");
+    expect(tokenizer.getTokens()).toEqual(["A", "+", "B"]);
+
+    tokenizer = new Tokenizer("A && B || ~C");
+    expect(tokenizer.getTokens()).toEqual(["A", "*", "B", "+", "~", "C"]);
+
+    // カスタムトークン指定時
+    tokenizer = new Tokenizer(
+        "A && B || ~C",
+        { andToken: "&", orToken: "|", notToken: "!", xorToken: "⊕", leftParenthesisToken: "{", rightParenthesisToken: "}" }
+    );
+    expect(tokenizer.getTokens()).toEqual(["A", "&", "B", "|", "!", "C"]);
+});

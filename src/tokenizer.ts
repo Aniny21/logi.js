@@ -66,8 +66,12 @@ class Tokenizer {
             )
         );
         this.aliasList = Object.values(this.aliases).flat();
+        // 最長一致にするため、長いエイリアスを先に並べる (例: '&&' を '&' より優先)
         this.replaceRegex = new RegExp(
-            this.aliasList.map((alias) => alias.replace(this.escapeRegex, '\\$&')).join('|'),
+            [...this.aliasList]
+                .sort((a, b) => b.length - a.length)
+                .map((alias) => alias.replace(this.escapeRegex, '\\$&'))
+                .join('|'),
             'gi'
         );
         // 変数のリストthis.variablesはtokenize()の実行時に取得される

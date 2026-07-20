@@ -68,3 +68,34 @@ test('QMC', () => {
     expected = ["B'D + BD'"];
     expect(stringResult).toEqual(expected);
 });
+
+// 恒偽式が'0'に簡単化されることの検証 (regression)
+test('QMC: contradiction simplifies to 0', () => {
+    const qmc = new QMC();
+
+    let result = qmc.solveFromExp("A * ~A").map((r) => r.toString());
+    expect(result).toEqual(["0"]);
+
+    result = qmc.solveFromExp("A * ~A * B").map((r) => r.toString());
+    expect(result).toEqual(["0"]);
+
+    // solve()に空の最小項リストを渡した場合
+    expect(qmc.solve([], [], false, 2)).toEqual(["0"]);
+    expect(qmc.solve([], [], true, 2).map((r) => r.toString())).toEqual(["0"]);
+
+    // ドント・ケアのみ指定した場合も恒偽
+    expect(qmc.solve([], [0, 1, 2, 3], false, 2)).toEqual(["0"]);
+
+    // 恒真は従来どおり'1'
+    result = qmc.solveFromExp("A + ~A").map((r) => r.toString());
+    expect(result).toEqual(["1"]);
+});
+
+// ドント・ケア指定でPetrick法に入るケースの検証 (regression)
+// 旧実装ではallocatedのkey/value取り違えによりクラッシュしていた
+test('QMC: Petrick with dont-cares', () => {
+    const qmc = new QMC();
+
+    expect(qmc.solve([2], [0, 3], false, 2)).toEqual(["B'", "A"]);
+    expect(qmc.solve([2], [0, 3], true, 2).map((r) => r.toString())).toEqual(["~B", "A"]);
+});

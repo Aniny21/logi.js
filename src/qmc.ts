@@ -62,7 +62,8 @@ class Petrick {
         for (let i = 0; i < p.length; i++) {
             for (let j = 0; j < p[i].length; j++) {
                 const t = p[i][j].join('');
-                if (!this.allocated[t]) {
+                // allocatedは「代替文字 -> 元の変数文字列」のため、値側で存在確認する
+                if (!Object.values(this.allocated).includes(t)) {
                     this.allocated[String.fromCharCode(65 + Object.keys(this.allocated).length)] = t;
                 }
                 if (!newP[i]) {
@@ -249,6 +250,10 @@ class QMC {
 
     public solve(mt: number[], dc: number[] = [], isReturnObject = true, variableCount?: number) {
         mt.sort(this.sortNumber);
+        // 真になる最小項が無い場合は恒偽
+        if (mt.length === 0) {
+            return isReturnObject ? [new Parser('0').parse()] : ['0'];
+        }
         const minterms = mt.concat(dc);
         minterms.sort(this.sortNumber);
         const inferredSize = minterms.length > 0 ? minterms[minterms.length - 1].toString(2).length : 1;
