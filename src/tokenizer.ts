@@ -66,7 +66,7 @@ class Tokenizer {
             )
         );
         this.aliasList = Object.values(this.aliases).flat();
-        // 最長一致にするため、長いエイリアスを先に並べる (例: '&&' を '&' より優先)
+        // Put longer aliases first for longest match (e.g. '&&' before '&')
         this.replaceRegex = new RegExp(
             [...this.aliasList]
                 .sort((a, b) => b.length - a.length)
@@ -74,7 +74,7 @@ class Tokenizer {
                 .join('|'),
             'gi'
         );
-        // 変数のリストthis.variablesはtokenize()の実行時に取得される
+        // The variable list this.variables is populated when tokenize() runs
         this.variables = [];
         this.tokens = this.tokenize(expression);
     }
@@ -89,23 +89,23 @@ class Tokenizer {
 
     private tokenize(input: string) {
         const tokens = input
-            // 後方のNOTトークン"'"を前方のNOTトークンに変換する
+            // Convert a postfix NOT token "'" applied to a variable into prefix notation
             .replace(new RegExp(`(${this.variableRegex.source})${this.notToken2}`, 'gi'), `${this.notToken}$1`)
-            // 多数あるエイリアスを統一する
+            // Normalize the many aliases
             .replace(this.replaceRegex, (match) => this.aliasMap[match.toUpperCase()])
-            // 空白を削除する
+            // Remove whitespace
             .replace(this.spaceRegex, '')
-            // トークンに分割する
+            // Split into tokens
             .match(this.tokenRegex)!;
 
-        // 変数のリストを取得し、this.variablesに格納する
+        // Collect the variables into this.variables
         tokens.forEach((token, index) => {
             token.match(this.variableRegex)?.forEach((variable) => {
                 this.variables.includes(variable) || this.variables.push(variable);
             });
         });
 
-        // 「変数 | 閉じ括弧」の後に「変数 | 開き括弧 | NOTトークン」が続く場合、ANDトークンを挿入する 例: AB(C+D)~A -> A*B*(C+D)*~A
+        // Insert an AND token when a variable or ')' is followed by a variable, '(' or NOT (e.g. AB(C+D)~A -> A*B*(C+D)*~A)
         const result: string[] = [];
         const first = [this.rightParenthesisToken].concat(this.variables);
         const last = [this.leftParenthesisToken, this.notToken].concat(this.variables);

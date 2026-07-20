@@ -10,14 +10,14 @@ import { TruthTable } from "./truthTable";
 class Petrick {
     // Petrick's method
     // (1) substitution()
-    // 変数のペアが同じ値の場合、新しい変数として扱う
-    // 例えば、[[['A', 'B'], ['C', 'D']], [['A', 'B'], ['E', 'F']]] は [['A', 'B'], ['A', 'C']] として扱う
+    // Assigns a new single-letter variable to each distinct group of variables (identical groups share the same letter).
+    // For example, [[['A', 'B'], ['C', 'D']], [['A', 'B'], ['E', 'F']]] is treated as [['A', 'B'], ['A', 'C']]
     // (2) distribute() in petrick()
-    // 分配法則を用いて乗法形から加法形に変換する
+    // Converts product-of-sums into sum-of-products using the distributive law
     // (3) petrick()
-    // すべての生成されたパターンの中で最小のもの（複数可）を選択する
+    // Selects the minimal pattern(s) among all generated patterns
     // (4) backSubstitution()
-    // substitution() で新しい変数として扱ったものを元の変数に戻す
+    // Restores the variables that were substituted in substitution()
     private allocated: Record<string, string>;
     private p: string[][][];
     constructor(p: string[][][]) {
@@ -37,7 +37,7 @@ class Petrick {
             p[0] = this.distribute(p[0], p[1]);
             p.splice(1, 1);
         }
-        // 配列要素の文字列をソートし(例えば'ACB' -> 'ABC')、文字列の長さで全体の配列をソートする
+        // Sort the characters within each string (e.g. 'ACB' -> 'ABC'), then sort the whole array by string length
         const all_patterns = p[0].map(s => [...s].sort().join('')).sort((a, b) => a.length - b.length);
         const min_length = all_patterns[0].length;
         return all_patterns.filter(s => s.length === min_length);
@@ -62,7 +62,7 @@ class Petrick {
         for (let i = 0; i < p.length; i++) {
             for (let j = 0; j < p[i].length; j++) {
                 const t = p[i][j].join('');
-                // allocatedは「代替文字 -> 元の変数文字列」のため、値側で存在確認する
+                // allocated maps substitute letter -> original term string, so check existence by value
                 if (!Object.values(this.allocated).includes(t)) {
                     this.allocated[String.fromCharCode(65 + Object.keys(this.allocated).length)] = t;
                 }
@@ -89,12 +89,12 @@ class Petrick {
 class QMC {
     constructor() {
     }
-    // ドントケアを取り除く
+    // Remove don't-cares
     private refine(mtList: number[], dcList: number[]) {
         return mtList.filter(i => !dcList.includes(i));
     }
 
-    // prime implicants chartから必要なprime implicantsを取り出す
+    // Extract the essential prime implicants from the prime implicant chart
     private findEPI(x: Record<string, string[]>) {
         const res: string[] = [];
         for (const i in x) {
@@ -107,7 +107,7 @@ class QMC {
         return res;
     }
 
-    // 与えられた二進数を変数リストに変換する (例えば、"1010" -> ["A", "B'", "C", "D'"])
+    // Convert a binary pattern into a variable list (e.g. "1010" -> ["A", "B'", "C", "D'"])
     private findVariables(x: string) {
         const varList: string[] = [];
         for (let i = 0; i < x.length; i++) {
@@ -120,12 +120,12 @@ class QMC {
         return varList;
     }
 
-    // 与えられたリストをフラット化する
+    // Flatten the given list
     private flatten(x: any[]) {
         return [].concat(...x);
     }
 
-    // どのmintermsがマージされたかを見つけるための関数 (例えば、10-1は9(1001)と11(1011)がマージされて得られる)
+    // Find which minterms were merged (e.g. 10-1 comes from merging 9 (1001) and 11 (1011))
     private findminterms(a: string) {
         const gaps = a.split('').filter(i => i === '-').length;
         if (gaps === 0) {
@@ -150,7 +150,7 @@ class QMC {
         return temp;
     }
 
-    // 2つのmintermsが1ビットだけ異なるかどうかをチェックする関数
+    // Check whether two minterms differ by exactly one bit
     private compare(a: string, b: string): [boolean, number | null | undefined] {
         let c = 0;
         let mismatchIndex: number | null | undefined = undefined;
@@ -166,7 +166,7 @@ class QMC {
         return [true, mismatchIndex];
     }
 
-    // 既にカバーされているmintermsを削除する
+    // Remove minterms that are already covered
     private removeTerms(chart: Record<string, string[]>, terms: string[]) {
         for (const i of terms) {
             for (const j of this.findminterms(i)) {
@@ -177,28 +177,28 @@ class QMC {
         }
     }
 
-    // 数値でソートするための比較関数
+    // Comparator for numeric sort
     private sortNumber(a: number, b: number) {
         return a - b;
     }
 
-    // 文字列をソートするための比較関数
+    // Comparator for string sort
     private sortString(a: string, b: string) {
         const newA = a.replace(/'/g, '');
         const newB = b.replace(/'/g, '');
-        // 長さが異なる場合、短いほうが先
+        // Shorter strings come first
         if (newA.length > newB.length) {
             return 1;
         } else if (newA.length < newB.length) {
             return -1;
         } else {
-            // 長さが同じ場合、辞書順
+            // Same length: lexicographic order
             if (newA > newB) {
                 return 1;
             } else if (newA < newB) {
                 return -1;
             } else {
-                // 長さと文字が同じ場合、 文字列->2進数->10進数に変換のように変換して比較
+                // Same length and letters: compare by converting string -> binary -> decimal
                 const variableRegex = /[A-Z]'?/gi;
                 const aDec = parseInt(a.match(variableRegex)!.map((v) => {
                     if (v.includes("'")) { return 0 }
@@ -250,7 +250,7 @@ class QMC {
 
     public solve(mt: number[], dc: number[] = [], isReturnObject = true, variableCount?: number) {
         mt.sort(this.sortNumber);
-        // 真になる最小項が無い場合は恒偽
+        // No true minterms means the function is a contradiction
         if (mt.length === 0) {
             return isReturnObject ? [new Parser('0').parse()] : ['0'];
         }
@@ -348,7 +348,7 @@ class QMC {
             }
             const newP = new Petrick(Object.values(P)).get();
             for (let i = 0; i < newP.length; i++) {
-                // piとp[i]を結合し、空の要素を削除する（piがないこともあるため）
+                // Join pi and newP[i], removing empty elements (pi may be empty)
                 result.push(pi.concat(newP[i]).filter(i => i.length > 0).sort(this.sortString).join(' + '));
             }
         }

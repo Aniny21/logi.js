@@ -1,7 +1,7 @@
 type NumBoolean = 0 | 1;
 
 class Token {
-    // toStringをする際に括弧をつけるかどうかを判定するために使う
+    // Used to decide whether toString should wrap the output in parentheses
     public priority = 0;
     constructor() {
     }
@@ -64,7 +64,7 @@ class NOT extends Operation {
     constructor(arg: Token) {
         super(arg);
     }
-    // 内部の値を取得
+    // Get the inner token
     getInner() {
         return this.args[0];
     }

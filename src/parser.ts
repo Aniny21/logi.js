@@ -8,7 +8,7 @@ class Parser {
     private tokens: string[];
     private OperateTable: Record<string, any>;
     constructor(expression: string, variables: Record<string, Value> = {}) {
-        // variablesがなければexpressionから変数を取得
+        // If no variables are given, extract them from the expression
         if (Object.keys(variables).length === 0) {
             const tokenizer = new Tokenizer(expression);
             this.variableNames = tokenizer.getVariables();
@@ -22,9 +22,9 @@ class Parser {
             this.variableNames = Object.keys(variables).map(key => variables[key].toString());
         }
 
-        // 式をトークンに分割
+        // Split the expression into tokens
         this.tokens = new Tokenizer(expression).getTokens();
-        // 演算子の優先順位と結合法則を定義
+        // Define operator precedence and associativity
         this.OperateTable = {
             [leftParenthesisToken]: {
                 Order: 20, Type: "state", Arity: 0, AssocLow: "",
@@ -127,20 +127,20 @@ class Parser {
     // Original: https://github.com/spica-git/ReversePolishNotation (MIT License)
     // Reference: https://qiita.com/spica/items/6babc851c8d02a5cec7d
     private generateRPN(exp: string) {
-        const Polish: string[] = []; ///parse結果格納用
-        const ope_stack: string[][] = [[]]; ///演算子スタック
-        let depth = 0; ///括弧のネスト深度
-        let unary = true; //単項演算子チェック（正負符号等）
+        const Polish: string[] = []; /// Output queue for the parse result
+        const ope_stack: string[][] = [[]]; /// Operator stack
+        let depth = 0; /// Parenthesis nesting depth
+        let unary = true; // Unary operator check (e.g. signs)
 
         do {
-            //先頭の空白文字とカンマを消去
+            // Strip leading whitespace and commas
             exp = exp.replace(/^(\s|,)+/, "");
             if (exp.length === 0) { break; }
 
-            //演算子スタック
+            // Operator stack for the current depth
             ope_stack[depth] = ope_stack[depth] || [];
 
-            //変数抽出
+            // Extract a variable or Boolean literal
             const g = exp.match(/^[A-Z0-1]/i);
             if (g != null) {
                 Polish.push(g[0]);
@@ -149,7 +149,7 @@ class Parser {
                 continue;
             }
 
-            //演算子抽出
+            // Extract an operator
             let op: string | null = null;
             for (const key in this.OperateTable) {
                 if (exp.indexOf(key) === 0) {
@@ -163,15 +163,15 @@ class Parser {
                 throw new Error("illegal expression:" + exp.substring(0, 10) + " ...");
             }
 
-            ///スタック構築
-            ///・各演算子の優先順位
-            ///・符合の単項演算子化
+            /// Build the stack, considering:
+            /// - each operator's precedence
+            /// - treating signs as unary operators
             switch (op) {
                 default:
-                    //演算子スタックの先頭に格納
-                    //・演算子がまだスタックにない
-                    //・演算子スタックの先頭にある演算子より優先度が高い
-                    //・演算子スタックの先頭にある演算子と優先度が同じでかつ結合法則がright to left
+                    // Push onto the top of the operator stack when:
+                    // - the stack is empty
+                    // - the operator has higher precedence than the one on top of the stack
+                    // - the precedence is equal and the operator is right-associative
                     if (ope_stack[depth].length === 0 ||
                         this.OperateTable[op].Order > this.OperateTable[ope_stack[depth][0]].Order ||
                         (this.OperateTable[op].Order === this.OperateTable[ope_stack[depth][0]].Order
@@ -179,19 +179,19 @@ class Parser {
                     ) {
                         ope_stack[depth].unshift(op);
                     }
-                    //式のスタックに演算子を積む
+                    // Move operators to the output queue
                     else {
-                        //演算子スタックの先頭から、優先順位が同じか高いものを全て抽出して式に積む
-                        //※優先順位が同じなのは結合法則がright to leftのものだけスタックに積んである
+                        // Pop all operators with equal or higher precedence from the stack onto the output
+                        // (equal-precedence operators are popped unless the incoming operator is right-associative)
                         while (ope_stack[depth].length > 0) {
                             const ope = ope_stack[depth].shift()!;
-                            //演算優先度が、スタック先頭の演算子以上ならば、続けて式に演算子を積む
+                            // While the popped operator's precedence is equal to or higher than the incoming operator's, keep sending it to the output
                             if (this.OperateTable[ope].Order >= this.OperateTable[op].Order) {
                                 Polish.push(ope);
                                 continue;
                             }
                             else {
-                                //演算優先度が、スタック先頭の演算子より小さければ、スタックに戻す
+                                // Lower precedence: put it back on the stack
                                 ope_stack[depth].unshift(ope);
                                 break;
                             }
@@ -201,21 +201,21 @@ class Parser {
                     unary = true;
                     break;
 
-                //括弧はネストにするので特別
+                // Parentheses are special: handled via nesting
                 case "(":
                     depth++;
                     unary = true;
                     break;
 
                 case ")":
-                    while (ope_stack[depth].length > 0) { ///演算子スタックを全て処理
+                    while (ope_stack[depth].length > 0) { /// Flush the operator stack
                         Polish.push(ope_stack[depth].shift()!);
                     }
                     if (--depth < 0) {
-                        //括弧閉じ多すぎてエラー
+                        // Too many closing parentheses
                         throw new Error("too much ')'");
                     }
-                    unary = false; ///括弧を閉じた直後は符号（単項演算子）ではない
+                    unary = false; /// Right after a closing parenthesis, the next token is not a unary sign
                     break;
             }
         } while (exp.length > 0)

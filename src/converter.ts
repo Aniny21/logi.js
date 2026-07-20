@@ -6,7 +6,7 @@ type Table = {
 class Converter {
     constructor() {
     }
-    // 真理値表のTrue部分を2進数で取得
+    // Get the true rows of the truth table as binary strings
     getTrueBinaries(truthTable: Table[]) {
         let binaryValues: string[] = [];
         truthTable.filter((row) => row.result === 1).map((row) => {
@@ -20,7 +20,7 @@ class Converter {
         });
         return binaryValues;
     }
-    // 真理値表のFalse部分を2進数で取得
+    // Get the false rows of the truth table as binary strings
     getFalseBinaries(truthTable: Table[]) {
         let binaryValues: string[] = [];
         truthTable.filter((row) => row.result === 0).map((row) => {
@@ -34,19 +34,19 @@ class Converter {
         });
         return binaryValues;
     }
-    // 真理値表のTrue部分を10進数で取得
+    // Get the true rows of the truth table as decimal numbers
     getTrueDecimals(truthTable: Table[]) {
         return this.getTrueBinaries(truthTable).map((binary) => this.binToDec(binary));
     }
-    // 真理値表のFalse部分を10進数で取得
+    // Get the false rows of the truth table as decimal numbers
     getFalseDecimals(truthTable: Table[]) {
         return this.getFalseBinaries(truthTable).map((binary) => this.binToDec(binary));
     }
-    // 二進数を10進数に変換
+    // Convert a binary string to a decimal number
     binToDec(binaryString: string) {
         return parseInt(binaryString, 2);
     }
-    // 10進数のテキストを2進数に変換
+    // Convert a decimal string to a binary string
     decToBin(decimalString: string) {
         return parseInt(decimalString, 10).toString(2);
     }

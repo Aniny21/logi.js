@@ -14,7 +14,7 @@ class TruthTable {
         return num !== 0 ? 1 : 0;
     }
 
-    // 入力された変数の真理値表を生成する
+    // Generate all input patterns for the given variables
     private createTruthTablePatterns() {
         return [...Array(2 ** this.variableList.length).keys()].map((i) =>
             i

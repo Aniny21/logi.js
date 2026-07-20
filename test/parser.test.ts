@@ -30,7 +30,7 @@ test('Parser', () => {
     expect(result.toObjectString()).toBe("new OR(new AND(new OR(A, new NOT(B)), new OR(new AND(A, new NOT(C)), new NOT(D))), new AND(new NOT(A), B, C, D))");
     expect(result.toTex()).toBe("( A + \\overline{B} ) \\cdot ( A \\cdot \\overline{C} + \\overline{D} ) + \\overline{A} \\cdot B \\cdot C \\cdot D");
 
-    // 変数指定がない場合
+    // Without explicit variables
     exp = "A ^ B";
     parser = new Parser(exp);
     result = parser.parse();
@@ -41,14 +41,14 @@ test('Parser', () => {
     result = parser.parse();
     expect(result.toString()).toBe("A * B + A * ~B + ~A * B + ~A * ~B");
 
-    // 変数が途中から始まる場合
+    // Variables not starting from A
     exp = "BC + EF";
     parser = new Parser(exp);
     result = parser.parse();
     expect(result.toString()).toBe("B * C + E * F");
 });
 
-// NOT(複合式)が左オペランドの場合に右オペランドが消えないことの検証 (regression)
+// Regression: the right operand must not vanish when NOT of a compound expression is the left operand
 test('Parser: NOT of compound expression as left operand', () => {
     const A = new VAR("A");
     const B = new VAR("B");
@@ -57,7 +57,7 @@ test('Parser: NOT of compound expression as left operand', () => {
     let parser = new Parser("~(A*B)*C", { A, B, C });
     let result = parser.parse();
     expect(result.toString()).toBe("~( A * B ) * C");
-    // C=0なら必ず0
+    // Always 0 when C=0
     A.setValue(0); B.setValue(0); C.setValue(0);
     expect(result.calculate()).toBe(0);
     A.setValue(0); B.setValue(0); C.setValue(1);
@@ -79,7 +79,7 @@ test('Parser: NOT of compound expression as left operand', () => {
     A.setValue(1); B.setValue(0); C.setValue(1);
     expect(result.calculate()).toBe(1);
 
-    // ド・モルガンの同値性: ~(A+B)+C と ~A*~B+C が全パターンで一致
+    // De Morgan equivalence: ~(A+B)+C and ~A*~B+C must match for all assignments
     const left = new Parser("~(A+B)+C", { A, B, C }).parse();
     const right = new Parser("~A*~B+C", { A, B, C }).parse();
     for (let i = 0; i < 8; i++) {
